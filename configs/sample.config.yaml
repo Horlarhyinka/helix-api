@@ -1,0 +1,15 @@
+app:
+  port: 60051
+database:
+  user: REPLACE_WITH_ENV
+  password: REPLACE_WITH_ENV
+  port: REPLACE_WITH_ENV
+  mode: REPLACE_WITH_ENV
+  cert: REPLACE_WITH_ENV
+jwt:
+  jwks_url: localhost:60051/api/v1/auth/jwks
+  secret: REPLACE_WITH_ENV
+traces:
+  collector_addr: localhost:9091
+metrics:
+  addr: localhost:9092
