@@ -4,16 +4,25 @@ import (
 	"context"
 	"uuid"
 
-	"github.com/Horlarhyinka/helix-api/internal/models"
+	"helix-api/internal/models"
 )
 
 type ListUserFilter struct{}
-type ListUserOptions struct{}
+type UserOption struct {
+	IncludeMember  bool
+	SelectPassword bool
+
+}
+type ListUserOption struct {
+	PaginateOption
+	UserOption
+}
 
 type UserRepository interface {
 	CreateUser(ctx context.Context, user models.User) (*models.User, error)
-	ListUsers(ctx context.Context, filter *ListUserFilter, opts *ListUserOptions) ([]*models.User, error)
-	GetUser(ctx context.Context) (*models.User, error)
-	Update(ctx context.Context, data map[string]any) (*models.User, error)
-	Delete(ctx context.Context, userID uuid.UUID) (error)
+	ListUsers(ctx context.Context, filter *ListUserFilter, opts *ListUserOption) ([]*models.User, *PageResponse, error)
+	GetUserByID(ctx context.Context, id uuid.UUID, opts *UserOption) (*models.User, error)
+	GetUserByEmail(ctx context.Context, email string, opts *UserOption) (*models.User, error)
+	Update(ctx context.Context, id uuid.UUID, data RepoUpdateMap) (*models.User, error)
+	Delete(ctx context.Context, userID uuid.UUID) error
 }

@@ -1,0 +1,66 @@
+package config
+
+import (
+	"strings"
+
+	"github.com/go-playground/validator"
+	"github.com/spf13/viper"
+)
+
+type Config struct {
+	App     AppConfig     `mapstructure:"app" validate:"required"`
+	JWT     JWTConfig     `mapstructure:"jwt" validate:"required"`
+	DB      DBConfig      `mapstructure:"db" validate:"required"`
+	Trace   TraceConfig   `mapstructure:"traces"`
+	Metrics MetricsConfig `mapstructure:"metrics"`
+}
+
+type AppConfig struct {
+	Port   int    `mapstructure:"port" validate:"required"`
+	Secret string `mapstructure:"secret" validate:"required,min=6"`
+}
+
+type DBConfig struct {
+	User     string `mapstructure:"user" validate:"required"`
+	Password string `mapstructure:"password" validate:"required"`
+	Port     int    `mapstructure:"port" validate:"required"`
+	Mode     string `mapstructure:"mode" validate:"required,oneof=disable allow prefer require verify-ca verify-full"`
+	Cert     string `mapstructure:"cert"`
+}
+
+type JWTConfig struct {
+	Secret string `mapstructure:"secret" validate:"required,min=6"`
+}
+
+type TraceConfig struct {
+	CollectorAddr string `mapstructure:"collector_addr"`
+}
+
+type MetricsConfig struct {
+	Address string `mapstructure:"addr"`
+}
+
+func validateSslMode(sl validator.StructLevel) {
+	dbConf := sl.Current().Interface().(DBConfig)
+	if (dbConf.Mode == "verify-full" || dbConf.Mode == "verify-ca") && dbConf.Cert == "" {
+		sl.ReportError(dbConf, "db.mode", "db", "ssl_cert_required", "mode, cert")
+	}
+}
+
+func LoadConfig() *Config {
+	viper.SetConfigType("yaml")
+	viper.SetConfigFile("../configs/config.yaml")
+	viper.SetEnvKeyReplacer(strings.NewReplacer("_", "."))
+	viper.AutomaticEnv()
+
+	validate := validator.New()
+	validate.RegisterStructValidation(validateSslMode, DBConfig{})
+
+	// Set Defaults
+	// --
+	var config Config
+	if err := viper.Unmarshal(config); err != nil {
+		panic(err)
+	}
+	return &config
+}

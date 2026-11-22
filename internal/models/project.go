@@ -3,7 +3,6 @@ package models
 import (
 	"time"
 	"uuid"
-
 )
 
 type Project struct {
@@ -19,24 +18,24 @@ type Project struct {
 
 type ProjectMember struct {
 	Base
-	UserID	  uuid.UUID
-	DisplayName string
-	Avatar		string
-	ProjectID uuid.UUID
-	IsAdmin   bool `gorm:"default:false"`
-	IsOwner	  bool `gorm:"default:false"`
+	UserID                uuid.UUID
+	DisplayName           string
+	Avatar                string
+	ProjectID             uuid.UUID
+	IsAdmin               bool                   `gorm:"default:false"`
+	IsOwner               bool                   `gorm:"default:false"`
 	CreatedMemberRequests []ProjectMemberRequest `gorm:"foreignKey:CreatorID;references:ID"`
 }
 
 type ProjectMemberRequest struct {
 	Base
-	Code	string	`gorm:"unique;not null" validate:"required,min=3,max=128"`
-	Email	string	`gorm:"unique;not null" validate:"required,email"`
-	SentAt	*time.Time
-	AcceptedAt	*time.Time
-	Message	string
-	CreatorID	uuid.UUID
-	Creator		ProjectMember
+	Code       string `gorm:"unique;not null" validate:"required,min=3,max=128"`
+	Email      string `gorm:"unique;not null" validate:"required,email"`
+	SentAt     *time.Time
+	AcceptedAt *time.Time
+	Message    string
+	CreatorID  uuid.UUID
+	Creator    ProjectMember
 }
 
 func (t *Project) TableName() string {
@@ -52,6 +51,7 @@ func (t *ProjectMemberRequest) TableName() string {
 }
 
 type RequestMedia string
+
 const (
 	RequestMediaMail RequestMedia = "MAIL"
 )
