@@ -7,6 +7,11 @@ database:
   port: REPLACE_WITH_ENV
   mode: REPLACE_WITH_ENV
   cert: REPLACE_WITH_ENV
+cache:
+  host: REPLACE_WITH_ENV
+  password: REPLACE_WITH_ENV
+  user: REPLACE_WITH_ENV
+  default_ttl_sec: 300
 jwt:
   secret: REPLACE_WITH_ENV
 traces:

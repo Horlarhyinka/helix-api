@@ -13,6 +13,7 @@ type Config struct {
 	DB      DBConfig      `mapstructure:"db" validate:"required"`
 	Trace   TraceConfig   `mapstructure:"traces"`
 	Metrics MetricsConfig `mapstructure:"metrics"`
+	Cache	CacheConfig	  `mapstructure:"cache"`
 }
 
 type AppConfig struct {
@@ -26,6 +27,13 @@ type DBConfig struct {
 	Port     int    `mapstructure:"port" validate:"required"`
 	Mode     string `mapstructure:"mode" validate:"required,oneof=disable allow prefer require verify-ca verify-full"`
 	Cert     string `mapstructure:"cert"`
+}
+
+type CacheConfig struct {
+	Host	string	`mapstructure:"host" validate:"required"`
+	Password string `mapstructure:"password" validate:"required"`
+	User	string	`mapstructure:"user" validate:"required"`
+	DefaultTTLSec int64	`mapstructure:"default_ttl_sec"`
 }
 
 type JWTConfig struct {
@@ -57,6 +65,7 @@ func LoadConfig() *Config {
 	validate.RegisterStructValidation(validateSslMode, DBConfig{})
 
 	// Set Defaults
+	viper.SetDefault("cache.max_ttl_sec", 3600)
 	// --
 	var config Config
 	if err := viper.Unmarshal(config); err != nil {

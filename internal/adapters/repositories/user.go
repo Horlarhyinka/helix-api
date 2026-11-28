@@ -144,6 +144,9 @@ func (u *UserRepo) GetUserByID(ctx context.Context, id uuid.UUID, opts *repoInte
 	}
 	var user models.User
 	if err := q.First(&user).Error; err != nil {
+		if errors.Is(gorm.ErrRecordNotFound, err) {
+			return nil, ErrRecordNotFound
+		}
 		return nil, err
 	}
 	return &user, nil
@@ -162,6 +165,9 @@ func (u *UserRepo) GetUserByEmail(ctx context.Context, email string, opts *repoI
 	}
 	var user models.User
 	if err := q.First(&user).Error; err != nil {
+		if errors.Is(gorm.ErrRecordNotFound, err) {
+			return nil, ErrRecordNotFound
+		}
 		return nil, err
 	}
 	return &user, nil
@@ -169,7 +175,33 @@ func (u *UserRepo) GetUserByEmail(ctx context.Context, email string, opts *repoI
  
 func (u *UserRepo) Update(ctx context.Context, id uuid.UUID, data repoInterface.RepoUpdateMap) (*models.User, error) {
 	// Unimplemented - No updatable user field yet
-	return nil, nil
+	dbUpdates := make(map[string]any)
+	updatableFields := []string{"email_verified", "password_hash"}
+	for _, k := range updatableFields {
+		if v, ok := data[k]; ok {
+			dbUpdates[k] = v
+		}
+	}
+	db := u.base.GetDb(ctx)
+	var updated models.User
+	err := db.WithContext(ctx).Model(&models.User{}).Where("id = ?", id.String()).Updates(updatableFields).First(&updated).Error
+	if err != nil {
+		if errors.Is(gorm.ErrRecordNotFound, err) {
+			return nil, ErrRecordNotFound
+		}
+		return nil, err
+	}
+	return &updated, nil
 }
 
-func (u *UserRepo) Delete(ctx context.Context, userID uuid.UUID) error
+func (u *UserRepo) Delete(ctx context.Context, userID uuid.UUID) error {
+	db := u.base.GetDb(ctx)
+	err := db.WithContext(ctx).Where("id = ?", userID.String()).Delete(&models.User{}).Error
+	if err != nil {
+		if errors.Is(gorm.ErrRecordNotFound, err) {
+			return ErrRecordNotFound
+		}
+		return err
+	}
+	return nil
+}
