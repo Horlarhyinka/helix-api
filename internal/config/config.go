@@ -37,9 +37,9 @@ type CacheConfig struct {
 }
 
 type JWTConfig struct {
-	Secret string `mapstructure:"secret" validate:"required,min=6"`
-	TTLSec	int64 `mapstructure:"ttl_sec" validate:"required"`
-	Issuer	string `mapstructure:"issuer"`
+	Secret   string `mapstructure:"secret" validate:"required,min=6"`
+	TTLSec   int64  `mapstructure:"ttl_sec" validate:"required"`
+	Issuer   string `mapstructure:"issuer"`
 	Audience string `mapstructure:"audience"`
 }
 

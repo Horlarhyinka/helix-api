@@ -31,13 +31,13 @@ type LoginResponse struct {
 }
 
 type ForgetPasswordRequest struct {
-	Email string
-	BaseUrl	string
+	Email   string
+	BaseUrl string
 }
 
 type UpdatePasswordRequest struct {
-	Token	string		`json:"token" validate:"required"`
-	NewPassword string	`json:"new_password" validate:"required,min=8,max=72,strong_password"`
+	Token       string `json:"token" validate:"required"`
+	NewPassword string `json:"new_password" validate:"required,min=8,max=72,strong_password"`
 }
 
 type UpdatePasswordResponse struct {

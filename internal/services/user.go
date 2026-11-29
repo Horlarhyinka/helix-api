@@ -19,18 +19,17 @@ import (
 )
 
 type UserService struct {
-	userRepo iRepo.UserRepository
-	cache 	 iCache.CacheClient
-	log 	 *logrus.Entry
+	userRepo   iRepo.UserRepository
+	cache      iCache.CacheClient
+	log        *logrus.Entry
 	authConfig config.JWTConfig
 }
 
-
 func NewUserService(userRepo iRepo.UserRepository, cacheClient iCache.CacheClient, cfg config.JWTConfig, log *logrus.Entry) *UserService {
 	return &UserService{
-		userRepo: userRepo,
-		log: log,	
-		cache: cacheClient,
+		userRepo:   userRepo,
+		log:        log,
+		cache:      cacheClient,
 		authConfig: cfg,
 	}
 }
@@ -72,23 +71,23 @@ type TokenClaim struct {
 func (s *UserService) generateToken(ctx context.Context, userId string) (string, error) {
 	now := time.Now()
 	claim := TokenClaim{
-		Issuer: s.authConfig.Issuer,
-		IssuedAt: jwt.NewNumericDate(now),
-		ID: uuid.New().String(),
+		Issuer:    s.authConfig.Issuer,
+		IssuedAt:  jwt.NewNumericDate(now),
+		ID:        uuid.New().String(),
 		NotBefore: jwt.NewNumericDate(now),
 		ExpiresAt: jwt.NewNumericDate(now.Add(time.Second * time.Duration(s.authConfig.TTLSec))),
-		Subject: userId,
-		Audience: jwt.ClaimStrings{s.authConfig.Audience},
+		Subject:   userId,
+		Audience:  jwt.ClaimStrings{s.authConfig.Audience},
 	}
 	token := jwt.NewWithClaims(jwt.SigningMethodHS256, claim)
 	return token.SignedString(s.authConfig.Secret)
 }
 
 type CreateUserRequest struct {
-	Email string
-	Password string
+	Email     string
+	Password  string
 	FirstName string
-	LastName string
+	LastName  string
 }
 
 func (s *UserService) CreateUser(ctx context.Context, req CreateUserRequest) (*models.User, error) {
@@ -101,11 +100,11 @@ func (s *UserService) CreateUser(ctx context.Context, req CreateUserRequest) (*m
 		return nil, err
 	}
 	user := models.User{
-		Email: req.Email,
-		PasswordHash: hashed,
+		Email:         req.Email,
+		PasswordHash:  hashed,
 		EmailVerified: false,
-		FirstName: req.FirstName,
-		LastName: req.LastName,
+		FirstName:     req.FirstName,
+		LastName:      req.LastName,
 	}
 
 	newUser, err := s.userRepo.CreateUser(ctx, user)
@@ -120,13 +119,13 @@ func (s *UserService) CreateUser(ctx context.Context, req CreateUserRequest) (*m
 }
 
 type LoginRequest struct {
-	Email string
+	Email    string
 	Password string
 }
 
 type LoginResponse struct {
-	User *models.User
-	AccessToken string
+	User         *models.User
+	AccessToken  string
 	RefreshToken string
 }
 
@@ -144,13 +143,14 @@ func (s *UserService) Login(ctx context.Context, req LoginRequest) (*LoginRespon
 	if err := s.comparePasswordWithPepper(ctx, req.Password, targetUser.PasswordHash); err != nil {
 		return nil, ErrPasswordMismatch
 	}
-	token, err := s.generateToken(ctx, targetUser.ID.String()); if err != nil {
+	token, err := s.generateToken(ctx, targetUser.ID.String())
+	if err != nil {
 		return nil, err
 	}
 	// Handle refresh token generation and logic here
 	targetUser.PasswordHash = ""
 	return &LoginResponse{
-		User: targetUser,
+		User:        targetUser,
 		AccessToken: token,
 	}, nil
 }
