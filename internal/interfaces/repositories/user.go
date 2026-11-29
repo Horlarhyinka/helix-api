@@ -11,7 +11,6 @@ type ListUserFilter struct{}
 type UserOption struct {
 	IncludeMember  bool
 	SelectPassword bool
-
 }
 type ListUserOption struct {
 	PaginateOption

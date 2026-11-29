@@ -16,34 +16,34 @@ import (
 )
 
 type CacheClient struct {
-	client *redis.Client
-	keyStore map[string]int64 // stores key to exp time map
-	keyStoreMu sync.Mutex
-	defaultTTLSec	int64
-	log				*logrus.Entry
+	client        *redis.Client
+	keyStore      map[string]int64 // stores key to exp time map
+	keyStoreMu    sync.Mutex
+	defaultTTLSec int64
+	log           *logrus.Entry
 }
 
 func NewCacheClient(cfg config.CacheConfig) iCache.CacheClient {
 	cl := redis.NewClient(&redis.Options{
-		Addr: cfg.Host,
+		Addr:     cfg.Host,
 		Password: cfg.Password,
 	})
 	return &CacheClient{
-		client: cl,
-		keyStore: make(map[string]int64),
+		client:        cl,
+		keyStore:      make(map[string]int64),
 		defaultTTLSec: cfg.DefaultTTLSec,
 	}
 }
-
 
 func (c *CacheClient) Set(ctx context.Context, key string, data any, ttl *int64) error {
 	var t int64
 	if ttl == nil {
 		t = c.defaultTTLSec
-	}else {
+	} else {
 		t = *ttl
 	}
-	bt, err := json.Marshal(data); if err != nil {
+	bt, err := json.Marshal(data)
+	if err != nil {
 		return err
 	}
 	dur := time.Second * time.Duration(t)
@@ -135,7 +135,7 @@ func GetOrSet[D any](ctx context.Context, c *CacheClient, key string, fn func(ct
 	var ttl int64
 	if ttlSec != nil {
 		ttl = *ttlSec
-	}else{
+	} else {
 		ttl = c.defaultTTLSec
 	}
 	if err := c.Set(ctx, key, data, &ttl); err != nil {

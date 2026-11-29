@@ -10,15 +10,15 @@ import (
 
 type RepoUpdateMap map[string]any
 type PaginateOption struct {
-	Cursor *string
-	Limit  int32
-	OrderBy	*string
-	OrderDir	*string
+	Cursor   *string
+	Limit    int32
+	OrderBy  *string
+	OrderDir *string
 }
 type PageResponse struct {
-	Cursor	string
-	Total	int
-	Metadata	string
+	Cursor   string
+	Total    int
+	Metadata string
 }
 
 type BaseRepository interface {
@@ -29,11 +29,11 @@ type BaseRepository interface {
 }
 
 const (
-	OrderDirectionAsc = "asc"
+	OrderDirectionAsc  = "asc"
 	OrderDirectionDesc = "desc"
 )
 
 var orderDirectionOpts = map[string]struct{}{
-	OrderDirectionAsc: {},
+	OrderDirectionAsc:  {},
 	OrderDirectionDesc: {},
 }

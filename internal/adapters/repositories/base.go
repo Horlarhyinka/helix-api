@@ -42,4 +42,3 @@ func (r *BaseRepo) GetDb(ctx context.Context) *gorm.DB {
 	}
 	return db
 }
-

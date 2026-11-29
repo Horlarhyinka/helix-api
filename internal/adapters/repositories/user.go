@@ -20,25 +20,24 @@ type UserRepo struct {
 type UserCursor struct {
 	Cursor
 	CreatedAt *time.Time `json:"created_at,omitempty"`
-	ID string `json:"id"`
-	OrderBy	string `json:"order_by"`
-	OrderDir string `json:"order_dir"`
+	ID        string     `json:"id"`
+	OrderBy   string     `json:"order_by"`
+	OrderDir  string     `json:"order_dir"`
 }
-
-
 
 const (
 	userPageCap = 10
 )
 
-var userOrderOptions = map[string] struct{} {
+var userOrderOptions = map[string]struct{}{
 	"created_at": {},
 }
 
-var orderDirOptions = map[string] struct{} {
-	repoInterface.OrderDirectionAsc: {},
+var orderDirOptions = map[string]struct{}{
+	repoInterface.OrderDirectionAsc:  {},
 	repoInterface.OrderDirectionDesc: {},
 }
+
 func NewUserRepo(base repoInterface.BaseRepository) repoInterface.UserRepository {
 	return &UserRepo{
 		base: base,
@@ -53,7 +52,7 @@ func (u *UserRepo) CreateUser(ctx context.Context, user models.User) (*models.Us
 		}
 		return nil, err
 	}
-	
+
 	return &user, nil
 }
 
@@ -66,50 +65,51 @@ func (u *UserRepo) ListUsers(ctx context.Context, filter *repoInterface.ListUser
 	var cursor UserCursor
 	limit := userPageCap
 	if opts != nil {
-	if opts.IncludeMember {
-		q.Preload("ProjectMembers")
-	}
-	orderBy := "created_at"
-	orderDir := repoInterface.OrderDirectionAsc
-	op := ">="
-	// if order is present in request
-	// check if present in cursor
-	// if present in cursor override
-	// else use order directly for query
+		if opts.IncludeMember {
+			q.Preload("ProjectMembers")
+		}
+		orderBy := "created_at"
+		orderDir := repoInterface.OrderDirectionAsc
+		op := ">="
+		// if order is present in request
+		// check if present in cursor
+		// if present in cursor override
+		// else use order directly for query
 
-	if opts.Cursor != nil {
-		reqCursor , err := Decode(*opts.Cursor, UserCursor{}); if err != nil {
-			return nil, nil, err
-		}
-		if opts.OrderBy != nil && opts.OrderDir != nil {
-			if *opts.OrderBy != reqCursor.OrderBy || *opts.OrderDir != reqCursor.OrderDir {
-				reqCursor.OrderBy = *opts.OrderBy
-				reqCursor.OrderDir = *opts.OrderDir
+		if opts.Cursor != nil {
+			reqCursor, err := Decode(*opts.Cursor, UserCursor{})
+			if err != nil {
+				return nil, nil, err
+			}
+			if opts.OrderBy != nil && opts.OrderDir != nil {
+				if *opts.OrderBy != reqCursor.OrderBy || *opts.OrderDir != reqCursor.OrderDir {
+					reqCursor.OrderBy = *opts.OrderBy
+					reqCursor.OrderDir = *opts.OrderDir
+				}
+			}
+			cursor = *reqCursor
+		} else {
+			if opts.OrderBy != nil && opts.OrderDir != nil {
+				if _, ok := userOrderOptions[*opts.OrderBy]; !ok {
+					return nil, nil, repoInterface.ErrInvalidOrderBy
+				}
+				if _, ok := orderDirOptions[*opts.OrderDir]; !ok {
+					return nil, nil, repoInterface.ErrInvalidOrderDir
+				}
+			}
+			cursor = UserCursor{
+				OrderBy:  orderBy,
+				OrderDir: orderDir,
 			}
 		}
-		cursor = *reqCursor
-	} else {
-		if opts.OrderBy != nil && opts.OrderDir != nil {
-			if _, ok := userOrderOptions[*opts.OrderBy]; !ok {
-				return nil, nil, repoInterface.ErrInvalidOrderBy
-			}
-			if _, ok := orderDirOptions[*opts.OrderDir]; !ok {
-				return nil, nil, repoInterface.ErrInvalidOrderDir
-			}
+		if cursor.CreatedAt != nil {
+			q.Where(fmt.Sprintf("created_at %s ?", op), *cursor.CreatedAt)
 		}
-		cursor = UserCursor{
-			OrderBy: orderBy,
-			OrderDir: orderDir,
+		q.Where(fmt.Sprintf("id %s ?", op), cursor.ID)
+		if opts.Limit > 0 && opts.Limit <= userPageCap {
+			limit = int(opts.Limit)
+			q.Limit(limit + 1)
 		}
-	}
-	if cursor.CreatedAt != nil {
-		q.Where(fmt.Sprintf("created_at %s ?", op), *cursor.CreatedAt)
-	}
-	q.Where(fmt.Sprintf("id %s ?", op), cursor.ID)
-	if opts.Limit > 0 && opts.Limit <= userPageCap {
-		limit = int(opts.Limit)
-		q.Limit(limit + 1)
-	}
 	}
 	if err := q.Find(&users).Error; err != nil {
 		return nil, nil, err
@@ -118,14 +118,14 @@ func (u *UserRepo) ListUsers(ctx context.Context, filter *repoInterface.ListUser
 	if err := q.Count(&count).Error; err != nil {
 		return nil, nil, err
 	}
-	
+
 	if len(users) > limit {
-		nextItem := users[limit + 1]
+		nextItem := users[limit+1]
 		cursor.CreatedAt = &nextItem.CreatedAt
 		cursor.ID = nextItem.ID.String()
 	}
 	pageResponse := &repoInterface.PageResponse{
-		Total: int(count),
+		Total:  int(count),
 		Cursor: cursor.Encode(),
 	}
 	return users, pageResponse, nil
@@ -136,7 +136,7 @@ func (u *UserRepo) GetUserByID(ctx context.Context, id uuid.UUID, opts *repoInte
 	q := db.WithContext(ctx).Where("id = ?", id.String())
 	if opts != nil {
 		if opts.SelectPassword {
-			q.Select("id", "email", "password_hash", "memberships")
+			q.Select("id", "email", "first_name", "last_name", "password_hash", "memberships")
 		}
 		if opts.IncludeMember {
 			q.Preload("ProjectMembers")
@@ -145,7 +145,7 @@ func (u *UserRepo) GetUserByID(ctx context.Context, id uuid.UUID, opts *repoInte
 	var user models.User
 	if err := q.First(&user).Error; err != nil {
 		if errors.Is(gorm.ErrRecordNotFound, err) {
-			return nil, ErrRecordNotFound
+			return nil, repoInterface.ErrRecordNotFound
 		}
 		return nil, err
 	}
@@ -157,7 +157,7 @@ func (u *UserRepo) GetUserByEmail(ctx context.Context, email string, opts *repoI
 	q := db.WithContext(ctx).Where("email = ?", email)
 	if opts != nil {
 		if opts.SelectPassword {
-			q.Select("id", "email", "password_hash", "memberships")
+			q.Select("id", "email", "first_name", "last_name", "password_hash", "memberships")
 		}
 		if opts.IncludeMember {
 			q.Preload("ProjectMembers")
@@ -166,13 +166,13 @@ func (u *UserRepo) GetUserByEmail(ctx context.Context, email string, opts *repoI
 	var user models.User
 	if err := q.First(&user).Error; err != nil {
 		if errors.Is(gorm.ErrRecordNotFound, err) {
-			return nil, ErrRecordNotFound
+			return nil, repoInterface.ErrRecordNotFound
 		}
 		return nil, err
 	}
 	return &user, nil
 }
- 
+
 func (u *UserRepo) Update(ctx context.Context, id uuid.UUID, data repoInterface.RepoUpdateMap) (*models.User, error) {
 	// Unimplemented - No updatable user field yet
 	dbUpdates := make(map[string]any)
@@ -187,7 +187,7 @@ func (u *UserRepo) Update(ctx context.Context, id uuid.UUID, data repoInterface.
 	err := db.WithContext(ctx).Model(&models.User{}).Where("id = ?", id.String()).Updates(updatableFields).First(&updated).Error
 	if err != nil {
 		if errors.Is(gorm.ErrRecordNotFound, err) {
-			return nil, ErrRecordNotFound
+			return nil, repoInterface.ErrRecordNotFound
 		}
 		return nil, err
 	}
@@ -199,7 +199,7 @@ func (u *UserRepo) Delete(ctx context.Context, userID uuid.UUID) error {
 	err := db.WithContext(ctx).Where("id = ?", userID.String()).Delete(&models.User{}).Error
 	if err != nil {
 		if errors.Is(gorm.ErrRecordNotFound, err) {
-			return ErrRecordNotFound
+			return repoInterface.ErrRecordNotFound
 		}
 		return err
 	}
