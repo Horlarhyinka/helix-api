@@ -27,6 +27,8 @@ type DBConfig struct {
 	Port     int    `mapstructure:"port" validate:"required"`
 	Mode     string `mapstructure:"mode" validate:"required,oneof=disable allow prefer require verify-ca verify-full"`
 	Cert     string `mapstructure:"cert"`
+	Host	 string `mapstructure:"host" validate:"required"`
+	Name     string `mapstructure:"name" validate:"required"`
 }
 
 type CacheConfig struct {
@@ -70,6 +72,7 @@ func LoadConfig() *Config {
 	// Set Defaults
 	viper.SetDefault("cache.max_ttl_sec", 3600)
 	viper.SetDefault("jwt.ttl_sec", 900)
+	viper.SetDefault("db.host", "localhost")
 	// --
 	var config Config
 	if err := viper.Unmarshal(config); err != nil {

@@ -2,6 +2,8 @@ package dtos
 
 type CreateUserRequest struct {
 	Email           string `validate:"required,email"`
+	FirstName       string `validate:"required"`
+	LastName        string `validate:"required"`
 	Password        string `validate:"required,min=8,max=72,strong_password"`
 	ConfirmPassword string `validate:"required,min=8,max=72,eqfield=Password"`
 	BaseUrl         string
