@@ -1,2 +1,4 @@
 *.env
 /bin
+/psql_data_helix_api
+/redis_data_helix_api

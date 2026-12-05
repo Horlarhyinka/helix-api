@@ -4,6 +4,8 @@ app:
 database:
   user: REPLACE_WITH_ENV
   password: REPLACE_WITH_ENV
+  name: REPLACE_WITH_ENV
+  host: REPLACE_WITH_ENV
   port: REPLACE_WITH_ENV
   mode: REPLACE_WITH_ENV
   cert: REPLACE_WITH_ENV

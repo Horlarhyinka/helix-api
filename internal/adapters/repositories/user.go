@@ -46,7 +46,7 @@ func NewUserRepo(base repoInterface.BaseRepository) repoInterface.UserRepository
 
 func (u *UserRepo) CreateUser(ctx context.Context, user models.User) (*models.User, error) {
 	db := u.base.GetDb(ctx) // use GetDb so a session retrieved when in a transaction
-	if err := db.WithContext(ctx).Create(user).Error; err != nil {
+	if err := db.WithContext(ctx).Create(&user).Error; err != nil {
 		if errors.Is(gorm.ErrDuplicatedKey, err) {
 			return nil, repoInterface.ErrDuplicateUser // TODO: set TranslateError to true in db setup
 		}
@@ -154,6 +154,7 @@ func (u *UserRepo) GetUserByID(ctx context.Context, id uuid.UUID, opts *repoInte
 
 func (u *UserRepo) GetUserByEmail(ctx context.Context, email string, opts *repoInterface.UserOption) (*models.User, error) {
 	db := u.base.GetDb(ctx)
+	fmt.Println("got db in user repo:", db)
 	q := db.WithContext(ctx).Where("email = ?", email)
 	if opts != nil {
 		if opts.SelectPassword {

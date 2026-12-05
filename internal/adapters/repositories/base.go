@@ -36,9 +36,12 @@ func (r *BaseRepo) TxOpen(ctx context.Context) bool {
 }
 
 func (r *BaseRepo) GetDb(ctx context.Context) *gorm.DB {
-	db := ctx.Value(TransactionCtxKey).(*gorm.DB)
+	db := ctx.Value(TransactionCtxKey)
 	if db == nil {
-		db = r.db
+		return r.db
 	}
-	return db
+	if _, ok := db.(*gorm.DB); !ok {
+		return r.db
+	}
+	return r.db
 }

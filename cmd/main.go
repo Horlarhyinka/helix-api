@@ -1,14 +1,10 @@
 package main
 
-import "net/http"
+import (
+	"helix-api/internal/cli"
+)
 
 func main() {
 
-	mux := http.NewServeMux()
-	server := http.Server{
-		Handler: mux,
-		Addr:    ":6004",
-	}
-
-	server.ListenAndServe()
+	cli.RootCmd.Execute()
 }

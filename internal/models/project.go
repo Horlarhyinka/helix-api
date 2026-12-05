@@ -12,16 +12,16 @@ type Project struct {
 	OwnerID     uuid.UUID `gorm:"not null;type:uuid;"`
 	Tasks       []Task    `gorm:"foreignKey:projectID;references:ID"`
 
-	Owner   ProjectMember   `gorm:"foreignKey:ProjectID;references:ID"`
+	Owner   ProjectMember   `gorm:"foreignKey:OwnerID;references:ID"`
 	Members []ProjectMember `gorm:"foreignKey:ProjectID;references:ID"`
 }
 
 type ProjectMember struct {
 	Base
-	UserID                uuid.UUID
+	UserID                uuid.UUID				`gorm:"not null;uniqueIndex:idx_user_project,priority:1"`
 	DisplayName           string
 	Avatar                string
-	ProjectID             uuid.UUID
+	ProjectID             uuid.UUID				 `gorm:"not null;uniqueIndex:idx_user_project,priority:2"`
 	IsAdmin               bool                   `gorm:"default:false"`
 	IsOwner               bool                   `gorm:"default:false"`
 	CreatedMemberRequests []ProjectMemberRequest `gorm:"foreignKey:CreatorID;references:ID"`
@@ -30,7 +30,7 @@ type ProjectMember struct {
 type ProjectMemberRequest struct {
 	Base
 	Code       string `gorm:"unique;not null" validate:"required,min=3,max=128"`
-	Email      string `gorm:"unique;not null" validate:"required,email"`
+	Email      string `gorm:"not null" validate:"required,email"`
 	SentAt     *time.Time
 	AcceptedAt *time.Time
 	Message    string

@@ -1,16 +1,18 @@
 package config
 
 import (
+	"fmt"
 	"strings"
 
 	"github.com/go-playground/validator"
+	"github.com/joho/godotenv"
 	"github.com/spf13/viper"
 )
 
 type Config struct {
 	App     AppConfig     `mapstructure:"app" validate:"required"`
 	JWT     JWTConfig     `mapstructure:"jwt" validate:"required"`
-	DB      DBConfig      `mapstructure:"db" validate:"required"`
+	DB      DBConfig      `mapstructure:"database" validate:"required"`
 	Trace   TraceConfig   `mapstructure:"traces"`
 	Metrics MetricsConfig `mapstructure:"metrics"`
 	Cache   CacheConfig   `mapstructure:"cache"`
@@ -29,6 +31,10 @@ type DBConfig struct {
 	Cert     string `mapstructure:"cert"`
 	Host	 string `mapstructure:"host" validate:"required"`
 	Name     string `mapstructure:"name" validate:"required"`
+}
+
+func (c *DBConfig) GetDSN() string {
+	return fmt.Sprintf("host=%s port=%v user=%s password=%s dbname=%s sslmode=disable", c.Host, c.Port, c.User, c.Password, c.Name)
 }
 
 type CacheConfig struct {
@@ -61,22 +67,29 @@ func validateSslMode(sl validator.StructLevel) {
 }
 
 func LoadConfig() *Config {
+	if err := godotenv.Load(); err != nil {
+		panic(err)
+	}
 	viper.SetConfigType("yaml")
-	viper.SetConfigFile("../configs/config.yaml")
-	viper.SetEnvKeyReplacer(strings.NewReplacer("_", "."))
+	viper.SetConfigFile("configs/config.yaml")
 	viper.AutomaticEnv()
-
-	validate := validator.New()
-	validate.RegisterStructValidation(validateSslMode, DBConfig{})
+	viper.SetEnvKeyReplacer(strings.NewReplacer(".", "_"))
+	if err := viper.ReadInConfig(); err != nil {
+		panic(err)
+	}
 
 	// Set Defaults
 	viper.SetDefault("cache.max_ttl_sec", 3600)
 	viper.SetDefault("jwt.ttl_sec", 900)
-	viper.SetDefault("db.host", "localhost")
+	viper.SetDefault("database.host", "localhost")
+	viper.SetDefault("database.mode", "disable")
 	// --
 	var config Config
-	if err := viper.Unmarshal(config); err != nil {
+	if err := viper.Unmarshal(&config); err != nil {
 		panic(err)
 	}
+
+	validate := validator.New()
+	validate.RegisterStructValidation(validateSslMode, config.DB)
 	return &config
 }
