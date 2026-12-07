@@ -154,7 +154,6 @@ loop:
 			}
 		case <-ctx.Done():
 			return res
-		default:
 		}
 	}
 	return res
