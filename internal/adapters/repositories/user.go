@@ -47,8 +47,8 @@ func NewUserRepo(base repoInterface.BaseRepository) repoInterface.UserRepository
 func (u *UserRepo) CreateUser(ctx context.Context, user models.User) (*models.User, error) {
 	db := u.base.GetDb(ctx) // use GetDb so a session retrieved when in a transaction
 	if err := db.WithContext(ctx).Create(&user).Error; err != nil {
-		if errors.Is(gorm.ErrDuplicatedKey, err) {
-			return nil, repoInterface.ErrDuplicateUser // TODO: set TranslateError to true in db setup
+		if errors.Is(err, gorm.ErrDuplicatedKey) {
+			return nil, repoInterface.ErrDuplicateUser
 		}
 		return nil, err
 	}

@@ -20,3 +20,9 @@ traces:
   collector_addr: localhost:9091
 metrics:
   addr: localhost:9092
+smtp:
+  host: REPLACE_WITH_ENV
+  port: 587
+  user: REPLACE_WITH_ENV
+  password: REPLACE_WITH_ENV
+  from: REPLACE_WITH_ENV

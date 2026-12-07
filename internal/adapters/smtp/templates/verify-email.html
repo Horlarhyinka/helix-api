@@ -1,0 +1,101 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light" />
+  <title>Verify your email - Helix</title>
+</head>
+
+<body style="margin:0; padding:0; background-color:#f4f5f7; font-family:Arial, Helvetica, sans-serif; color:#1f2937;">
+
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#f4f5f7; padding:40px 16px;">
+    <tr>
+      <td align="center">
+
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:560px; background-color:#ffffff; border-radius:12px; overflow:hidden;">
+
+          <!-- Header -->
+          <tr>
+            <td align="center" style="padding:32px 24px 20px;">
+              <h1 style="margin:0; font-size:28px; font-weight:700; letter-spacing:-1px; color:#635bff;">
+                helix<span style="color:#1f2937;">.</span>
+              </h1>
+            </td>
+          </tr>
+
+          <!-- Content -->
+          <tr>
+            <td style="padding:20px 40px 40px;">
+
+              <h2 style="margin:0 0 16px; font-size:24px; line-height:1.4; color:#111827;">
+                Verify your email address
+              </h2>
+
+              <p style="margin:0 0 16px; font-size:15px; line-height:1.7; color:#4b5563;">
+                Hi {{.FirstName}},
+              </p>
+
+              <p style="margin:0 0 24px; font-size:15px; line-height:1.7; color:#4b5563;">
+                Welcome to <strong>Helix</strong>! We're excited to have you on board.
+                To get started and securely access your workspace, please verify your email address by clicking the button below.
+              </p>
+
+              <!-- CTA -->
+              <table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin:0 auto 24px;">
+                <tr>
+                  <td align="center" bgcolor="#635bff" style="border-radius:8px;">
+                    <a href="{{.VerificationURL}}"
+                       target="_blank"
+                       style="display:inline-block; padding:14px 32px; font-size:15px; font-weight:600; color:#ffffff; text-decoration:none; border-radius:8px;">
+                      Verify Email Address
+                    </a>
+                  </td>
+                </tr>
+              </table>
+
+              <p style="margin:0 0 12px; font-size:14px; line-height:1.6; color:#6b7280;">
+                If the button doesn't work, copy and paste the following link into your browser:
+              </p>
+
+              <p style="margin:0 0 24px; font-size:13px; line-height:1.6; word-break:break-all;">
+                <a href="{{.VerificationURL}}" style="color:#635bff; text-decoration:underline;">
+                  {{.VerificationURL}}
+                </a>
+              </p>
+
+              <p style="margin:0 0 12px; font-size:14px; line-height:1.7; color:#6b7280;">
+                This verification link will expire in <strong>{{.ExpiryDuration}}</strong>.
+              </p>
+
+              <p style="margin:0; font-size:14px; line-height:1.7; color:#6b7280;">
+                If you didn't create a Helix account, you can safely ignore this email.
+              </p>
+
+            </td>
+          </tr>
+
+          <!-- Footer -->
+          <tr>
+            <td style="padding:24px 40px; background-color:#f9fafb; border-top:1px solid #e5e7eb;">
+
+              <p style="margin:0 0 8px; text-align:center; font-size:13px; color:#6b7280;">
+                Organize work. Collaborate better. Get things done.
+              </p>
+
+              <p style="margin:0; text-align:center; font-size:12px; color:#9ca3af;">
+                &copy; 2026 Helix. All rights reserved.
+              </p>
+
+            </td>
+          </tr>
+
+        </table>
+
+      </td>
+    </tr>
+  </table>
+
+</body>
+</html>

@@ -16,22 +16,25 @@ import (
 var migrationFS embed.FS
 
 func RunMigration(ctx context.Context, cfg config.DBConfig, cmd string, step *int, force bool) error {
-	db, err := sql.Open("postgres", cfg.GetDSN()); if err != nil {
+	db, err := sql.Open("postgres", cfg.GetDSN())
+	if err != nil {
 		fmt.Println("failed to open db connection for migration")
 		return err
 	}
 	fmt.Println(cfg.GetDSN())
 	defer db.Close()
-	driver, err := postgres.WithInstance(db, &postgres.Config{}); if err != nil {
+	driver, err := postgres.WithInstance(db, &postgres.Config{})
+	if err != nil {
 		fmt.Println("postgres.withinstance failed")
 		return err
 	}
 	migrateSrc, err := iofs.New(migrationFS, "migrations")
-	m, err := migrate.NewWithInstance("iofs", migrateSrc, "postgres", driver); if err != nil {
+	m, err := migrate.NewWithInstance("iofs", migrateSrc, "postgres", driver)
+	if err != nil {
 		fmt.Println("migrate.newinstance failed")
 		return err
 	}
-	printVersion := func () error {
+	printVersion := func() error {
 		v, d, err := m.Version()
 		if err != nil {
 			return err
@@ -43,11 +46,12 @@ func RunMigration(ctx context.Context, cfg config.DBConfig, cmd string, step *in
 	switch cmd {
 	case "up":
 		if force {
-			v, d, err := m.Version(); if err != nil {
+			v, d, err := m.Version()
+			if err != nil {
 				return err
 			}
-			if d && v > 0{
-				m.Force(int(v)-1)
+			if d && v > 0 {
+				m.Force(int(v) - 1)
 			}
 		}
 		fmt.Println("running migrate up")

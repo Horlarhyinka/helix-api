@@ -10,12 +10,12 @@ import (
 
 var (
 	forceFlag bool
-	steps int
+	steps     int
 )
 
 var migrateCmd = cobra.Command{
 	Aliases: []string{"migrate"},
-	Use: "Run DB Migration",
+	Use:     "Run DB Migration",
 	Example: "migrate up",
 	Run: func(cmd *cobra.Command, args []string) {
 		if len(args) < 1 {

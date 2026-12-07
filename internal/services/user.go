@@ -3,9 +3,11 @@ package services
 import (
 	"context"
 	"crypto/hmac"
+	"crypto/rand"
 	"crypto/sha256"
 	"encoding/base64"
 	"errors"
+	"fmt"
 	"helix-api/internal/config"
 	iCache "helix-api/internal/interfaces/cache"
 	iRepo "helix-api/internal/interfaces/repositories"
@@ -90,14 +92,19 @@ type CreateUserRequest struct {
 	LastName  string
 }
 
-func (s *UserService) CreateUser(ctx context.Context, req CreateUserRequest) (*models.User, error) {
+type VerifyPayload struct {
+	Token  string
+	TTLSec int64
+}
+
+func (s *UserService) CreateUser(ctx context.Context, req CreateUserRequest) (*models.User, *VerifyPayload, error) {
 	if req.Email == "" || req.Password == "" {
-		return nil, ErrEmailAndPasswordRequired
+		return nil, nil, ErrEmailAndPasswordRequired
 	}
 	// TODO: handle pepper edge cases properly
 	hashed, err := s.hashPasswordWithPepper(ctx, req.Password)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	user := models.User{
 		Email:         req.Email,
@@ -110,12 +117,24 @@ func (s *UserService) CreateUser(ctx context.Context, req CreateUserRequest) (*m
 	newUser, err := s.userRepo.CreateUser(ctx, user)
 	if err != nil {
 		if errors.Is(err, iRepo.ErrDuplicateUser) {
-			return nil, ErrUserAlreadyExists
+			fmt.Println("duplicate user spotted...")
+			return nil, nil, ErrUserAlreadyExists
 		}
-		return nil, err
+		fmt.Println("db error occured")
+		return nil, nil, err
 	}
 	newUser.PasswordHash = ""
-	return &user, nil
+	token := rand.Text()
+	ttlSec := int64(60 * 15)
+	s.cache.Set(ctx, getVerificationTokenCacheKey(token), newUser.ID.String(), &ttlSec)
+	return &user, &VerifyPayload{
+		Token:  token,
+		TTLSec: ttlSec,
+	}, nil
+}
+
+func getVerificationTokenCacheKey(token string) string {
+	return "email_verification:" + token
 }
 
 type LoginRequest struct {

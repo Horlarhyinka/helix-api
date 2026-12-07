@@ -18,7 +18,7 @@ func (e *ValidationError) Error() string {
 }
 
 // var validate = validator.New(validator.WithRequiredStructEnabled())
-var validate = func () *validator.Validate {
+var validate = func() *validator.Validate {
 	validate := validator.New(validator.WithRequiredStructEnabled())
 	if err := validate.RegisterValidation("strong_password", validateStrongPassword); err != nil {
 		panic(err)
@@ -33,10 +33,10 @@ func ValidateAndDecodeInto(r *http.Request, v interface{}) error {
 	if err := validate.Struct(v); err != nil {
 		var vErrs validator.ValidationErrors
 		if errors.As(err, &vErrs) {
-				errRes := ValidationError{
-		Message: "validation failed",
-		Details: make(map[string]string),
-	}
+			errRes := ValidationError{
+				Message: "validation failed",
+				Details: make(map[string]string),
+			}
 			for _, fErr := range vErrs {
 				errRes.Details[fErr.Field()] = fErr.Error()
 			}

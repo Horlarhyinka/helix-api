@@ -21,7 +21,7 @@ services:
     image: redis:8.10
     restart: always
     ports: 
-      - "6399:6397"
+      - "6399:6379"
     environment:
       REDIS_PASSWORD: ${REDIS_PASSWORD}
     volumes: 

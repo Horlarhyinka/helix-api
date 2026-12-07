@@ -16,6 +16,7 @@ type Config struct {
 	Trace   TraceConfig   `mapstructure:"traces"`
 	Metrics MetricsConfig `mapstructure:"metrics"`
 	Cache   CacheConfig   `mapstructure:"cache"`
+	SMTP    SMTPConfig    `mapstructure:"smtp"`
 }
 
 type AppConfig struct {
@@ -29,7 +30,7 @@ type DBConfig struct {
 	Port     int    `mapstructure:"port" validate:"required"`
 	Mode     string `mapstructure:"mode" validate:"required,oneof=disable allow prefer require verify-ca verify-full"`
 	Cert     string `mapstructure:"cert"`
-	Host	 string `mapstructure:"host" validate:"required"`
+	Host     string `mapstructure:"host" validate:"required"`
 	Name     string `mapstructure:"name" validate:"required"`
 }
 
@@ -57,6 +58,14 @@ type TraceConfig struct {
 
 type MetricsConfig struct {
 	Address string `mapstructure:"addr"`
+}
+
+type SMTPConfig struct {
+	Host     string `mapstructure:"host" validate:"required"`
+	Port     string `mapstructure:"port" validate:"required,oneof=25 465 587 2525"`
+	User     string `mapstructure:"user" validate:"required"`
+	Password string `mapstructure:"password" validate:"required"`
+	From     string `mapstructure:"from" validate:"required"`
 }
 
 func validateSslMode(sl validator.StructLevel) {

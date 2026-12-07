@@ -3,10 +3,13 @@ package handlers
 import (
 	"context"
 	"errors"
+	"fmt"
 	"helix-api/internal/adapters/http/dtos"
 	"helix-api/internal/adapters/http/utils"
+	iSMTP "helix-api/internal/interfaces/smtp"
 	"helix-api/internal/services"
 	"net/http"
+	"strconv"
 	"strings"
 	"time"
 
@@ -16,12 +19,14 @@ import (
 type UserHandler struct {
 	service *services.UserService
 	log     *logrus.Entry
+	smtp    iSMTP.SMTPClient
 }
 
-func NewUserHandler(svc *services.UserService, log *logrus.Entry) *UserHandler {
+func NewUserHandler(svc *services.UserService, smtp iSMTP.SMTPClient, log *logrus.Entry) *UserHandler {
 	return &UserHandler{
 		service: svc,
 		log:     log,
+		smtp:    smtp,
 	}
 }
 
@@ -65,12 +70,13 @@ func (h *UserHandler) CreateUser(w http.ResponseWriter, r *http.Request) {
 	createDto.FirstName = trimSpace(createDto.FirstName)
 	createDto.LastName = trimSpace(createDto.LastName)
 	ctx := context.Background()
-	_, err := h.service.CreateUser(ctx, services.CreateUserRequest{
+	createUserRes, verificationPayload, err := h.service.CreateUser(ctx, services.CreateUserRequest{
 		Email:     createDto.Email,
 		FirstName: createDto.FirstName,
 		LastName:  createDto.LastName,
 		Password:  createDto.Password,
 	})
+
 	if err != nil {
 		if errors.Is(err, services.ErrEmailAndPasswordRequired) {
 			utils.WriteJSONError(w, http.StatusBadRequest, dtos.HttpError{
@@ -89,12 +95,18 @@ func (h *UserHandler) CreateUser(w http.ResponseWriter, r *http.Request) {
 				Data:       struct{}{},
 			})
 			// send login or forget password email
+			if err := h.smtp.SendMail(ctx, createDto.Email, "continue-login", "Continue Login", map[string]string{
+				"FirstName": createDto.FirstName,
+				"LoginURL":  fmt.Sprintf("localhost:3000/login?email=%s", createDto.Email), // TODO: replace base url with config variable
+			}); err != nil {
+				h.log.WithError(err).Println("faile to send continue-login email")
+			}
 			return
 		}
 		h.log.WithError(err).Error("failed to create user")
 		utils.WriteJSONError(w, http.StatusInternalServerError, dtos.HttpError{
-			Status: dtos.HttpStatusError,
-			Code: dtos.HttpErrorCodeServerError,
+			Status:  dtos.HttpStatusError,
+			Code:    dtos.HttpErrorCodeServerError,
 			Message: "internal server error",
 		})
 		return
@@ -106,6 +118,11 @@ func (h *UserHandler) CreateUser(w http.ResponseWriter, r *http.Request) {
 		Data:       struct{}{},
 	})
 	// send verify account email
+	h.smtp.SendMail(ctx, createDto.Email, "verify-email", "Verify Email", map[string]string{
+		"VerificationURL": fmt.Sprintf("localhost:3000/auth/verify-email?email=%s&token=%s", createUserRes.Email, verificationPayload.Token), // TODO: replace base url with config variable
+		"FirstName":       createDto.FirstName,
+		"ExpiryDuration":  strconv.Itoa(int(verificationPayload.TTLSec / 60)),
+	})
 }
 
 func (h *UserHandler) Login(w http.ResponseWriter, r *http.Request) {

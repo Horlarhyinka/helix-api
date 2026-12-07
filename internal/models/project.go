@@ -18,10 +18,10 @@ type Project struct {
 
 type ProjectMember struct {
 	Base
-	UserID                uuid.UUID				`gorm:"not null;uniqueIndex:idx_user_project,priority:1"`
+	UserID                uuid.UUID `gorm:"not null;uniqueIndex:idx_user_project,priority:1"`
 	DisplayName           string
 	Avatar                string
-	ProjectID             uuid.UUID				 `gorm:"not null;uniqueIndex:idx_user_project,priority:2"`
+	ProjectID             uuid.UUID              `gorm:"not null;uniqueIndex:idx_user_project,priority:2"`
 	IsAdmin               bool                   `gorm:"default:false"`
 	IsOwner               bool                   `gorm:"default:false"`
 	CreatedMemberRequests []ProjectMemberRequest `gorm:"foreignKey:CreatorID;references:ID"`
